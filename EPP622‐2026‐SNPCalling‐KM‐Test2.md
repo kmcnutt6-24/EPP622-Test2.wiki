@@ -1,4 +1,4 @@
-# Test 2 KM
+# Setting Up Raw Data in Working Directory
 
 Make new directories for test 2, raw data, and analyses  
 /lustre/isaac24/proj/UTK0505/kmcnutt6
