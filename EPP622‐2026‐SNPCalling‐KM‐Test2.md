@@ -1,1 +1,11 @@
-Hello for now
+# Make new directories for test 2, raw data, and analyses  
+/lustre/isaac24/proj/UTK0505/kmcnutt6
+```
+mkdir mytest2
+cd mytest2
+mkdir analyses
+mkdir raw 
+```
+
+
+
