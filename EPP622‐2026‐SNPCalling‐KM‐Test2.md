@@ -1,8 +1,8 @@
-# Setting Up Raw Data in Working Directory
+# Full Test 2 Set up Organized Wiki Later
 
 Make new directories for test 2, raw data, and analyses  
-/lustre/isaac24/proj/UTK0505/kmcnutt6
 ```
+cd /lustre/isaac24/proj/UTK0505/kmcnutt6
 mkdir mytest2
 cd mytest2
 mkdir analyses
@@ -13,5 +13,18 @@ Copy raw data to new directory
 cd raw 
 cp -r /lustre/isaac24/proj/UTK0505/test2/reads /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/raw
 ```
+Fastqc 
+```
+cd /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses
+mkdir 01_fastqc
+cd 01_fastqc 
+# Copy over raw data 
+for file in /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/raw/reads/*fastq.gz
+do
+	echo $file
+	cp $file .
+done
+# Make a for loop
+nano fastqc.sh 
 
 
