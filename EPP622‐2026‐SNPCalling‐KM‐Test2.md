@@ -25,7 +25,7 @@ do
 	echo $file
 	cp $file .
 done
-
+```
 # Make a for loop
 nano fastqc.sh 
 for file in *fastq.gz
@@ -33,3 +33,5 @@ do
     fastqc "$file"
 done
 
+# Multiqc 
+multiqc .
