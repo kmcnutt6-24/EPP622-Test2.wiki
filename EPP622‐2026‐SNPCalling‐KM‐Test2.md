@@ -32,6 +32,8 @@ for file in *fastq.gz
 do
     fastqc "$file"
 done
-
-# Multiqc 
+```
+Multiqc 
+```
 multiqc .
+```
