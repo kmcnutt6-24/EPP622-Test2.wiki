@@ -18,13 +18,18 @@ Fastqc
 cd /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses
 mkdir 01_fastqc
 cd 01_fastqc 
+
 # Copy over raw data 
 for file in /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/raw/reads/*fastq.gz
 do
 	echo $file
 	cp $file .
 done
+
 # Make a for loop
 nano fastqc.sh 
-
+for file in *fastq.gz
+do
+    fastqc "$file"
+done
 
