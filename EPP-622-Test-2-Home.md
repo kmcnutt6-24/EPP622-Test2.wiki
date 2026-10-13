@@ -135,6 +135,31 @@ do
 	cp $file .
 done
 
-# Run bwa-mem2 
+# Copy over reference genome 
+for file in /lustre/isaac24/proj/UTK0505/test2/ref/sacCer3.fa*
+do
+	echo $file
+	cp $file .
+done
 
+# Run bwa-mem2 as a for loop 
+nano run_bwamem2.sh 
+for R1 in Sample_*_R1.trimmed.fastq.gz
+do
+    basename=$(echo "$R1" | sed 's/_R1.trimmed.fastq.gz//')
 
+    echo "$R1"
+    echo "$basename"
+
+    bwa-mem2 mem \
+        -t 2 \
+	sacCer3.fa \
+        "${basename}_R1.trimmed.fastq.gz" \
+        "${basename}_R2.trimmed.fastq.gz" \
+    | samtools sort \
+        -@ 2 \
+        -o "${basename}.sorted.bam" \
+        -
+
+done
+bash run_bwamem2.sh
