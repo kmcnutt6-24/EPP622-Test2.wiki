@@ -1,4 +1,4 @@
-# Full Test 2 Set up Organized Wiki Later
+# Fastqc and Multiqc Code 
 
 Make new directories for test 2, raw data, and analyses  
 ```
