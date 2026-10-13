@@ -40,4 +40,6 @@ Multiqc
 multiqc .
 ```
 Path to Fastqc and Multiqc data
+```
 /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/01_fastqc
+```
