@@ -81,8 +81,60 @@ do
 done
 bash run_fastp.sh
 ```
+Total reads and bases commands
+```
+nano total_reads.sh
+for f in *.fastq.gz; do
+  echo -ne "$f\t"
+  zcat "$f" | awk 'NR%4==2{r++; b+=length($0)} END{printf "%d\t%d\t%.1f\n", r, b, b/r}'
+done | column -t
+bash total_reads.sh
+```
+Total reads and bases output 
+```
+Sample_A_R1.fastq.gz          804650  120697500  150.0
+Sample_A_R1.trimmed.fastq.gz  804650  120686029  150.0
+Sample_A_R2.fastq.gz          804650  120697500  150.0
+Sample_A_R2.trimmed.fastq.gz  804650  120686029  150.0
+Sample_B_R1.fastq.gz          160930  24139500   150.0
+Sample_B_R1.trimmed.fastq.gz  160930  24138120   150.0
+Sample_B_R2.fastq.gz          160930  24139500   150.0
+Sample_B_R2.trimmed.fastq.gz  160930  24138120   150.0
+Sample_C_R1.fastq.gz          804650  120697500  150.0
+Sample_C_R1.trimmed.fastq.gz  788629  103647184  131.4
+Sample_C_R2.fastq.gz          804650  120697500  150.0
+Sample_C_R2.trimmed.fastq.gz  788629  103580171  131.3
+Sample_D_R1.fastq.gz          804650  120697500  150.0
+Sample_D_R1.trimmed.fastq.gz  804650  120667159  150.0
+Sample_D_R2.fastq.gz          804650  120697500  150.0
+Sample_D_R2.trimmed.fastq.gz  804650  120667159  150.0
+(snps) 
+```
 ## Results 
 Path to Fastp 
 ```
 /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/02_fastp
 ```
+# Step 3: Alignment (bwa-mem2 + samtools)
+Bwa-mem2 commands 
+```
+cd /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses
+mkdir 03_bwamem2
+cd 03_bwamem2
+
+# Copy over raw data and trimmed data 
+for file in /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/raw/reads/*fastq.gz
+do
+	echo $file
+	cp $file .
+done
+
+for file in /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/02_fastp/*trimmed.fastq.gz
+do
+	echo $file
+	cp $file .
+done
+
+# Run bwa-mem2 
+
+
