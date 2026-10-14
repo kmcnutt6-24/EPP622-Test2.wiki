@@ -45,6 +45,16 @@ Path to Fastqc and Multiqc data
 ```
 /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/01_fastqc
 ```
+One sample has adapter and polyG issues, one sample has low quality, one sample has low coverage, and one is problem free. Label each sample below with its quality issues.
+For each sample, report R1 + R2.
+
+| Sample | Total reads | Total bases | Quality issues? |
+| --- | --- | --- | --- |
+| A | \- | \- | \- |
+| B | \- | \- | \- |
+| C | \- | \- | \- |
+| D | \- | \- | \- |
+
 # Step 2: Read Trimming and Filtering (Fastp)
 Fastp commands 
 ```
@@ -115,6 +125,15 @@ Path to Fastp
 ```
 /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/02_fastp
 ```
+For each sample, report R1 + R2. Use the reference genome size above to calculate coverage.
+
+| Sample | Reads before | Reads after | Mean length before | Mean length after |
+| --- | --- | --- | --- | --- |
+| A | \- | \- | \- | \- |
+| B | \- | \- | \- | \- |
+| C | \- | \- | \- | \- |
+| D | \- | \- | \- | \- |
+
 # Step 3: Alignment (bwa-mem2 + samtools)
 Bwa-mem2 commands 
 ```
