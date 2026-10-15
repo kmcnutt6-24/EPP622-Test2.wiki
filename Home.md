@@ -182,3 +182,110 @@ do
 
 done
 bash run_bwamem2.sh
+
+# Index 
+for bam in Sample_*.sorted.bam
+do
+    samtools index "$bam"
+done
+```
+Map with samtools 
+```
+for bamfile in *bam
+do
+    # Remove .sorted.bam from the end of the filename
+    SAMPLE=${bamfile%.sorted.bam}
+    echo "$SAMPLE"
+
+    samtools stats -@ 2 "$bamfile" > "$SAMPLE.stats.txt"
+    samtools flagstat -@ 2 "$bamfile" > "$SAMPLE.flagstat.txt"
+    samtools coverage "$bamfile" > "$SAMPLE.coverage.txt"
+
+done
+
+for file in Sample_*.coverage.txt
+do
+    echo "===== $file ====="
+    cat "$file"
+done
+```
+## Results 
+Path to bwamem2 + samtools 
+```
+/lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/03_bwamem2
+```
+| Sample | % mapped | % properly paired | Mean depth |
+| --- | --- | --- | --- |
+| A | 100 | 100 | 20 |
+| B | 100 | 100 | 4 |
+| C | 100 | 100 | 16.5 |
+| D | 100 | 100 | 19.1 |
+
+# Step 4: Variant Calling (bcftools mpileup + call)
+
+## Results 
+bcftools commands 
+```
+cd /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses
+mkdir 04_bcftools
+cd 04_bcftools
+
+# Copy over .bam and .bai files  
+for file in /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/03_bwamem2/*.bam*
+do
+	echo $file
+	cp $file .
+done
+
+conda install bioconda::bcftools
+
+# Run bcftools as for loop 
+nano run_bcftools.sh 
+
+REF="../03_bwamem2/sacCer3.fa"
+
+for bamfile in Sample_*.sorted.bam
+do
+    SAMPLE=${bamfile%.sorted.bam}
+    echo "Processing $SAMPLE"
+
+    bcftools mpileup \
+        -f "$REF" \
+        -a AD,ADF,ADR,DP,SP \
+        -q 5 \
+        -d 250 \
+        -Ou \
+        -o "$SAMPLE.pileup.bcf" \
+        "$bamfile"
+
+    if [ $? -ne 0 ]; then
+        echo "ERROR: mpileup failed for $SAMPLE"
+        exit 1
+    fi
+done
+echo "All samples processed."
+
+bash run_bcftools.sh 
+```
+# Step 5: Filtering (bcftools filter)
+```
+# Index samples 
+bcftools index Sample_A.pileup.bcf
+bcftools index Sample_B.pileup.bcf
+bcftools index Sample_C.pileup.bcf
+bcftools index Sample_D.pileup.bcf
+
+# Turn into genotypes 
+for pileup in Sample_*.pileup.bcf
+do
+    SAMPLE=${pileup%.pileup.bcf}
+    echo "Calling variants for $SAMPLE"
+
+    bcftools call \
+        -m \
+        -v \
+        -Ob \
+        -o "$SAMPLE.raw.bcf" \
+        "$pileup"
+done
+```
