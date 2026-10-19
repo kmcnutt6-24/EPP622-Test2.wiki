@@ -129,10 +129,10 @@ For each sample, report R1 + R2. Use the reference genome size above to calculat
 
 | Sample | Reads before | Reads after | Mean length before | Mean length after |
 | --- | --- | --- | --- | --- |
-| A | \- | \- | \- | \- |
-| B | \- | \- | \- | \- |
-| C | \- | \- | \- | \- |
-| D | \- | \- | \- | \- |
+| A | 804,650 | 804,650 | 150 | 150 |
+| B | 160,930 | 160,930 | 150 | 150 |
+| C | 804,650 | 788,629 | 150 | 131.4 (R1), 131.3 (R2) |
+| D | 804,650 | 804,650 | 150 | 150 |
 
 # Step 3: Alignment (bwa-mem2 + samtools)
 Bwa-mem2 commands 
@@ -288,4 +288,177 @@ do
         -o "$SAMPLE.raw.bcf" \
         "$pileup"
 done
+
+# Call all four samples together 
+bcftools mpileup \
+>   -f /lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/03_bwamem2/sacCer3.fa \
+>   -a FORMAT/AD,FORMAT/ADF,FORMAT/ADR,FORMAT/DP,FORMAT/SP \
+>   -Ob \
+>   -o all_samples.pileup.bcf \
+>   Sample_A.sorted.bam \
+>   Sample_B.sorted.bam \
+>   Sample_C.sorted.bam \
+>   Sample_D.sorted.bam
+
+# Call variants across all samples 
+bcftools call \
+  -m \
+  -v \
+  -Ob \
+  -o all_samples.raw.bcf \
+  all_samples.pileup.bcf
+
+# Index all samples 
+bcftools index -f all_samples.raw.bcf
+
+# Apply gentle filter 
+bcftools filter \
+  -e 'QUAL<20 || INFO/DP<5' \
+  -Ob \
+  -o all_samples.gentle.bcf \
+  all_samples.raw.bcf
+
+bcftools index -f all_samples.gentle.bcf
+
+# Apply stringent filter 
+bcftools filter \
+  -e 'QUAL<30 || INFO/DP<10 || INFO/MQ<40' \
+  -Ob \
+  -o all_samples.stringent.bcf \
+  all_samples.raw.bcf
+
+bcftools index -f all_samples.stringent.bcf
+
+# Generate stats 
+bcftools stats all_samples.gentle.bcf > all_samples.gentle.stats.txt
+
+bcftools stats all_samples.stringent.bcf > all_samples.stringent.stats.txt
+
+# Show stats 
+grep '^SN' all_samples.gentle.stats.txt
+grep '^SN' all_samples.stringent.stats.txt
+
+# Check variants retained 
+bcftools view -H all_samples.gentle.bcf | wc -l
+bcftools view -H all_samples.stringent.bcf | wc -l
+bcftools view -H all_samples.raw.bcf | wc -l
 ```
+## Results 
+Path to gentle 
+```
+/lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/04_bcftools
+```
+Path to stringent 
+```
+/lustre/isaac24/proj/UTK0505/kmcnutt6/mytest2/analyses/04_bcftools
+```
+Raw results 
+```
+kmcnutt6@login1 $ grep '^SN' all_samples.gentle.stats.txt
+SN	0	number of samples:	4
+SN	0	number of records:	4862
+SN	0	number of no-ALTs:	0
+SN	0	number of SNPs:	4862
+SN	0	number of MNPs:	0
+SN	0	number of indels:	0
+SN	0	number of others:	0
+SN	0	number of multiallelic sites:	0
+SN	0	number of multiallelic SNP sites:	0
+
+kmcnutt6@login1 $ grep '^SN' all_samples.stringent.stats.txt
+SN	0	number of samples:	4
+SN	0	number of records:	4749
+SN	0	number of no-ALTs:	0
+SN	0	number of SNPs:	4749
+SN	0	number of MNPs:	0
+SN	0	number of indels:	0
+SN	0	number of others:	0
+SN	0	number of multiallelic sites:	0
+SN	0	number of multiallelic SNP sites:	0
+```
+
+| VCF | number of SNPs |
+| --- | --- |
+| raw | 4898 |
+| gentle | 4862 |
+| stringent | 4749 |
+
+# Step 6: Evaluation Against the Truth Set
+
+Commands Eval 
+```
+# Convert bcf to vcf 
+bcftools view -Ov -o all_samples.raw.vcf all_samples.raw.bcf
+bcftools view -Ov -o all_samples.gentle.vcf all_samples.gentle.bcf
+bcftools view -Ov -o all_samples.stringent.vcf all_samples.stringent.bcf
+
+# Run evaluation on all 
+python3 /lustre/isaac24/proj/UTK0505/test2/check/evaluate_snps_v4.py \
+  --truth /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf \
+  --calls all_samples.raw.vcf \
+  --all-samples \
+  --tag raw \
+  --outdir eval_raw
+
+python3 /lustre/isaac24/proj/UTK0505/test2/check/evaluate_snps_v4.py \
+  --truth /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf \
+  --calls all_samples.gentle.vcf \
+  --all-samples \
+  --tag gentle \
+  --outdir eval_gentle
+
+python3 /lustre/isaac24/proj/UTK0505/test2/check/evaluate_snps_v4.py \
+  --truth /lustre/isaac24/proj/UTK0505/test2/check/truth_snps.vcf \
+  --calls all_samples.stringent.vcf \
+  --all-samples \
+  --tag strict \
+  --outdir eval_strict
+
+## Results 
+
+| Sample | Filter | TP | FP | FN | Precision | Recall | F1 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| A | raw | 4,858 | 0 | 142 | 1.0 | 0.9716 | 0.9856 |
+| A | gentle | 4,855 | 0 | 145 | 1.0 | 0.9710 | 0.9853 |
+| A | strict | 4,747 | 0 | 253 | 1.0 | 0.9494 | 0.9740 |
+| B | raw | 4,426 | 22 | 574 | 0.9951 | 0.8852 | 0.9369 |
+| B | gentle | 4,422 | 0 | 578 | 1.0 | 0.8844 | 0.9387 |
+| B | strict | 4,327 | 0 | 673 | 1.0 | 0.8654 | 0.9278 |
+| C | raw | 4,863 | 0 | 137 | 1.0 | 0.9726 | 0.9861 |
+| C | gentle | 4,858 | 0 | 142 | 1.0 | 0.9716 | 0.9856 |
+| C | strict | 4,747 | 0 | 253 | 1.0 | 0.9494 | 0.9740 |
+| D | raw | 4,843 | 11 | 157 | 0.9977 | 0.9686 | 0.9830 |
+| D | gentle | 4,840 | 1 | 160 | 0.9998 | 0.9680 | 0.9836 |
+| D | strict | 4,735 | 0 | 265 | 1.0 | 0.9470 | 0.9728 |
+
+# Assignment Analysis: Questions to answer
+
+Minimum one paragraph each.
+
+> How did samples differ from each other in read count versus in read quality? Why does each matter for SNP calling?
+
+> What are the relative merits and drawbacks of filtering? Interpret the above chart in terms of the original quality issues, and how those yielded different outcomes. When is filtering a good idea vs when it is it a bad idea? Think specifically about false positives vs false negatives.
+
+> Pick **two false negatives** and **two false positives**, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.
+
+## AI Analysis - Pipeline Audit
+
+This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
+
+Model used:
+
+Date generated:
+
+Exact prompt:
+
+Minimum one paragraph each.
+
+> Three things it got right.
+
+> Three things you don't understand and would want to learn more about before using. Or do you understand all of it? If so be ready to answer questions about it.
+
+> How specifically would you assess the results of this pipeline for accuracy?
+
+> What did the labs teach you that turned out to matter for evaluating the AI-generated code?
+
+> What is the value of learning about a computational genomics task before using AI for it — or is there none?
