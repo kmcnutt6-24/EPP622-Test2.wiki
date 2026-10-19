@@ -413,6 +413,7 @@ python3 /lustre/isaac24/proj/UTK0505/test2/check/evaluate_snps_v4.py \
   --all-samples \
   --tag strict \
   --outdir eval_strict
+```
 
 ## Results 
 
