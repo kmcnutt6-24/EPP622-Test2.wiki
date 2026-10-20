@@ -50,10 +50,10 @@ For each sample, report R1 + R2.
 
 | Sample | Total reads | Total bases | Quality issues? |
 | --- | --- | --- | --- |
-| A | \- | \- | \- |
-| B | \- | \- | \- |
-| C | \- | \- | \- |
-| D | \- | \- | \- |
+| A | 804650 | 120.6 | No |
+| B | 160930 | 24.1 | Some |
+| C | 804650 | 120.6 | Some |
+| D | 804650 | 120.6 | Yes |
 
 # Step 2: Read Trimming and Filtering (Fastp)
 Fastp commands 
@@ -438,7 +438,11 @@ Minimum one paragraph each.
 
 > How did samples differ from each other in read count versus in read quality? Why does each matter for SNP calling?
 
+The samples differed in both sequencing depth and the read quality. Samples A, C, and D all started with approx 804,650 reads per fastq file, while Sample B had only 160,930 reads per fastq file. Sample B had significantly less sample coverage, confirming this with depth being approx 4x while Samples , C, and D were between 16x and 20x. Sample C underwent more trimming then the other samples with its average read length being about 20bp lower than Sample A, B or D. While Samples A, B, and C has no quality issues or only some quality issues, Sample D had the worst quality. Read count and read quality affect snp calling in different ways. Greater read depth increases the chance of observing both alleles, making it easier to detect variants. Low coverage can cause a misrepresentation of the allele. Poor quality can increase the chance of sequencing errors, which can make mistakes and produce false positives. Sample B having low depth, and Sample D having bad quality can both contribute to errors in snp calling. 
+
 > What are the relative merits and drawbacks of filtering? Interpret the above chart in terms of the original quality issues, and how those yielded different outcomes. When is filtering a good idea vs when it is it a bad idea? Think specifically about false positives vs false negatives.
+
+The use of filtering is to remove variant calling that fails quality thresholds which can reduce false positives caused by sequencing errors, low coverage, or unreliable mapping. However filtering can also remove some things it believes to be errors that are actually true snps, increasing the potential for false negatives. We see this in the chart following gentle and stringent filtering compared to the raw data. For example, in Sample A we see ample more false negatives following stringent filtering. Filtering can be useful when we want to reduce file size or isolate reliable variants. Filtering can be harmful when there are strict thresholds, especially for variants with weak evidence. Each case you should assess how much false positives or false negatives will effect your final data, and then decide which filtering tools to use. 
 
 > Pick **two false negatives** and **two false positives**, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.
 
@@ -446,11 +450,11 @@ Minimum one paragraph each.
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
 
-Model used:
+Model used: Chatgpt
 
-Date generated:
+Date generated: 9/13/26
 
-Exact prompt:
+Exact prompt: Write me a code in command line linux of a complete short-read SNP calling pipeline for a haploid fungal genome, starting from paired FASTQ and ending at a filtered VCF.
 
 Minimum one paragraph each.
 
