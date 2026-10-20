@@ -460,10 +460,18 @@ Minimum one paragraph each.
 
 > Three things it got right.
 
+AI was able to get majority of the tools correct, it knew to use fastqc, fastp, bwamem2, samtools, and bcftools. It also got the organization correct, it made separate directories for each tool it planned to use keeping everything easily accessible. AI also knew to use a reference genome, while it did not have one that I gave it, it noted that I either needed to use one or make my own. 
+
 > Three things you don't understand and would want to learn more about before using. Or do you understand all of it? If so be ready to answer questions about it.
+
+AI added an extra step in the code output, this was to use Picard. My understanding is that this is another quality check, but chatgpt lacked an explanation on why it is needed. I also still don't fully understanding everything about bcftools- my computer was having issues at this point doing the labs so I feel like I more so mindlessly copied the lab code. Lastly I still don't understand all the different .bam or .bai files along with using IGV. 
 
 > How specifically would you assess the results of this pipeline for accuracy?
 
 > What did the labs teach you that turned out to matter for evaluating the AI-generated code?
 
+Pretty much everything haha. My AI code was a lot more brief than the labs and also required more information as it mostly narrated instead of telling me exactly what to input. 
+
 > What is the value of learning about a computational genomics task before using AI for it — or is there none?
+
+AI can always be wrong as there are many different ways of doing things across the internet. If you only rely on AI, data can be analyzed in a way that you don't want making it inaccurate. While it may seem faster, it can also be slower, if your code isn't working then you have to argue back and forth with AI to get it to work properly when you could have saved time just doing snp calling from memory. 
