@@ -446,6 +446,9 @@ The use of filtering is to remove variant calling that fails quality thresholds 
 
 > Pick **two false negatives** and **two false positives**, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.
 
+<img width="1161" height="559" alt="Screenshot 2026-10-20 at 9 09 14 PM" src="https://github.com/user-attachments/assets/e96b91ee-ccfa-44ac-a4cc-9404e0b8595e" />
+
+
 # AI Analysis - Pipeline Audit
 
 This is an evaluation of the pipeline you generated at the beginning of the learning module. Provide full sentences and thoughtful rationale.
