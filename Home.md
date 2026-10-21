@@ -468,6 +468,8 @@ AI added an extra step in the code output, this was to use Picard. My understand
 
 > How specifically would you assess the results of this pipeline for accuracy?
 
+To asses accuracy of the pipeline, I would compare the calls from the raw, gently, and stringently filtered. This will provide more precision for true positives, false positives, and false negatives. I would also examine other stats like sequencing depth and read quality to identify potential sources of error. 
+
 > What did the labs teach you that turned out to matter for evaluating the AI-generated code?
 
 Pretty much everything haha. My AI code was a lot more brief than the labs and also required more information as it mostly narrated instead of telling me exactly what to input. 
