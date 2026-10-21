@@ -446,7 +446,13 @@ The use of filtering is to remove variant calling that fails quality thresholds 
 
 > Pick **two false negatives** and **two false positives**, from any sample. For each, tell me the sample, tell me the chromosome and coordinate location, put in a screenshot of IGV or JBrowse, and explain the specific cause of the FN or FP call.
 
-<img width="1161" height="559" alt="Screenshot 2026-10-20 at 9 09 14 PM" src="https://github.com/user-attachments/assets/e96b91ee-ccfa-44ac-a4cc-9404e0b8595e" />
+Unfortunately, I finished this question too late to ask for help. However I was able to input the reference genome and all samples into IGV. This is what I believe to be either false negatives or false positives, I color coded by read strand and then selected non-colored parts.   
+
+<img width="438" height="481" alt="Screenshot 2026-10-20 at 9 18 36 PM" src="https://github.com/user-attachments/assets/495c4e71-c0cb-4f16-b051-6748b8bc45b6" />
+<img width="429" height="478" alt="Screenshot 2026-10-20 at 9 19 14 PM" src="https://github.com/user-attachments/assets/9c399a9c-7952-490a-bae9-c0a82f96f01e" />
+<img width="428" height="476" alt="Screenshot 2026-10-20 at 9 20 31 PM" src="https://github.com/user-attachments/assets/1e170d7e-5e28-43a1-a7cf-7bf8c0adcb73" />
+<img width="423" height="483" alt="Screenshot 2026-10-20 at 9 20 47 PM" src="https://github.com/user-attachments/assets/8df23fe9-f734-40d6-9204-e4c1d9fec08d" />
+
 
 
 # AI Analysis - Pipeline Audit
